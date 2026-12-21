@@ -1,118 +1,149 @@
-Employee Management API
-    This is a Django REST Framework project for managing employee records, including CRUD operations, JWT authentication, validation, filtering, pagination, and testing.
+# Employee Management API
 
-Features
-    Create, Retrieve, Update, and Delete Employees
-    JWT Authentication for secure access
-    Field Validations:
-    Unique and valid email.
-    Non-empty name field.
+A Django REST Framework project for managing employee records, including CRUD operations, JWT authentication, validation, filtering, pagination and testing.
 
-Error Handling with appropriate HTTP status codes:
-    201 Created for successful creation.
-    404 Not Found for invalid employee IDs.
-    400 Bad Request for validation errors.
-    204 No Content for successful deletion.
+## Features
 
-Filtering employees by department and role.
-    Pagination with a limit of 10 employees per page.
-    Unit Tests for endpoints and edge cases.
+- Create, retrieve, update and delete employees
+- JWT authentication for secure access
+- Field validation: unique and valid email, non-empty name
+- Filtering employees by department and role
+- Pagination with a limit of 10 employees per page
+- Unit tests for endpoints and edge cases
+- Appropriate HTTP status codes:
+  - `201 Created` for successful creation
+  - `400 Bad Request` for validation errors
+  - `404 Not Found` for invalid employee IDs
+  - `204 No Content` for successful deletion
 
-Setup Instructions
-    Prerequisites
-    Python 3.6+
-    Django 4.x
-    Django REST Framework
-    MySQL (or your preferred database)
+## Setup
 
-Installation
-Clone the Repository
+### Prerequisites
 
-git clone https://github.com/your-username/employee-management-api.git
-cd employee-management-api
-Install Dependencies
+- Python 3.6+
+- Django 4.x
+- Django REST Framework
+- MySQL (or your preferred database)
 
-pip install -r requirements.txt
-Database Setup
+### Installation
 
-Update the DATABASES section in settings.py to configure your MySQL database:
-=
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'your_database_name',
-        'USER': 'your_username',
-        'PASSWORD': 'your_password',
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/AniketShewale08/Employee-Management-API.git
+   cd Employee-Management-API
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Configure the database. Update the `DATABASES` section in `settings.py` for your MySQL database:
+
+   ```python
+   DATABASES = {
+       'default': {
+           'ENGINE': 'django.db.backends.mysql',
+           'NAME': 'your_database_name',
+           'USER': 'your_username',
+           'PASSWORD': 'your_password',
+           'HOST': 'localhost',
+           'PORT': '3306',
+       }
+   }
+   ```
+
+4. Apply migrations:
+
+   ```bash
+   python manage.py makemigrations
+   python manage.py migrate
+   ```
+
+5. Create a superuser:
+
+   ```bash
+   python manage.py createsuperuser
+   ```
+
+6. Run the development server:
+
+   ```bash
+   python manage.py runserver
+   ```
+
+## Authentication
+
+Obtain a JWT token by sending a `POST` request to `/api/token/` with a valid username and password.
+
+Use the token in the `Authorization` header for protected endpoints:
+
+```
+Authorization: Bearer <your_token>
+```
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| `POST` | `/api/employees/` | Create a new employee |
+| `GET` | `/api/employees/` | List employees |
+| `GET` | `/api/employees/{id}/` | Retrieve an employee by ID |
+| `PUT` | `/api/employees/{id}/` | Update an employee by ID |
+| `DELETE` | `/api/employees/{id}/` | Delete an employee by ID |
+
+### Filtering and pagination
+
+- Filtering: `/api/employees/?department=HR&role=Developer`
+- Pagination: `/api/employees/?page=2`
+
+### Status codes
+
+| Code | Meaning |
+| ---- | ------- |
+| `201 Created` | Employee successfully created |
+| `400 Bad Request` | Validation errors |
+| `404 Not Found` | Invalid employee ID |
+| `204 No Content` | Successful deletion |
+
+## Example requests (Postman)
+
+**Create employee** (`POST /api/employees/`)
+
+```json
+{
+  "name": "Jane Doe",
+  "email": "jane.doe@example.com",
+  "department": "Engineering",
+  "role": "Developer"
 }
-Apply Migrations
+```
 
-    python manage.py makemigrations
-    python manage.py migrate
+**Update employee** (`PUT /api/employees/{id}/`)
 
-Create a Superuser
+```json
+{
+  "name": "Jane Doe",
+  "email": "jane.doe@example.com",
+  "department": "HR",
+  "role": "Manager"
+}
+```
 
-    python manage.py createsuperuser
+**Delete employee** (`DELETE /api/employees/{id}/`)
 
-Run the Development Server
-    python manage.py runserver
+## Running tests
 
-Authentication and Authorization
-    n a JWT token by making a POST request to /api/token/ with a valid username and password.
-
-Use the token in the Authorization header for protected endpoints:
-
-    Authorization: Bearer <your_token>
-    API Endpoints
-
-Employee Endpoints
-    Method	Endpoint	Description
-    POST	/api/employees/	Create a new employee
-    GET	/api/employees/	List employees
-    GET	/api/employees/{id}/	Retrieve an employee by ID
-    PUT	/api/employees/{id}/	Update an employee by ID
-    DELETE	/api/employees/{id}/	Delete an employee by ID
-
-Filtering and Pagination
-    Filtering: /api/employees/?department=HR&role=Developer
-    Pagination: /api/employees/?page=2
-
-Running Tests
-Run all tests:
-
+```bash
 python manage.py test
-Expected Tests:
+```
 
-    Valid creation of employees.
-    Fetching employees by ID.
-    Updating an employee.
-    Deleting an employee.
-    Validation for unique email.
-    Status Codes
-    201 Created: Employee successfully created.
-    404 Not Found: Invalid employee ID.
-    400 Bad Request: Validation errors.
-    204 No Content: Successful deletion.
-    Example Requests with Postman
+The tests cover:
 
-Create Employee (POST /api/employees/)
-
-json
-{
-    "name": "komal patil",
-    "email": "komal@gmail.com",
-    "department": "Engineering",
-    "role": "Developer"
-}
-Update Employee (PUT /api/employees/{id}/)
-
-json
-{
-    "name": "komal patil",
-    "email": "komal@gmail.com",
-    "department": "HR",
-    "role": "Manager"
-}
-Delete Employee (DELETE /api/employees/{id}/)
+- Valid creation of employees
+- Fetching employees by ID
+- Updating an employee
+- Deleting an employee
+- Validation for unique email
