@@ -1,6 +1,6 @@
 # Employee Management API
 
-A Django REST Framework project for managing employee records, including CRUD operations, JWT authentication, validation, filtering, pagination and testing.
+A Django REST Framework project for managing employee records, including CRUD operations, JWT authentication, validation, filtering and pagination.
 
 ## Features
 
@@ -9,7 +9,6 @@ A Django REST Framework project for managing employee records, including CRUD op
 - Field validation: unique and valid email, non-empty name
 - Filtering employees by department and role
 - Pagination with a limit of 10 employees per page
-- Unit tests for endpoints and edge cases
 - Appropriate HTTP status codes:
   - `201 Created` for successful creation
   - `400 Bad Request` for validation errors
@@ -23,7 +22,7 @@ A Django REST Framework project for managing employee records, including CRUD op
 - Python 3.6+
 - Django 4.x
 - Django REST Framework
-- MySQL (or your preferred database)
+- SQLite (the default) or MySQL
 
 ### Installation
 
@@ -40,7 +39,7 @@ A Django REST Framework project for managing employee records, including CRUD op
    pip install -r requirements.txt
    ```
 
-3. Configure the database. Update the `DATABASES` section in `settings.py` for your MySQL database:
+3. Configure the database. The project uses SQLite by default, so no setup is needed to try it. To use MySQL instead, update the `DATABASES` section in `settings.py`:
 
    ```python
    DATABASES = {
@@ -134,16 +133,6 @@ Authorization: Bearer <your_token>
 
 **Delete employee** (`DELETE /api/employees/{id}/`)
 
-## Running tests
+## Testing
 
-```bash
-python manage.py test
-```
-
-The tests cover:
-
-- Valid creation of employees
-- Fetching employees by ID
-- Updating an employee
-- Deleting an employee
-- Validation for unique email
+Endpoints and edge cases were tested manually in Postman (see the example requests above).
