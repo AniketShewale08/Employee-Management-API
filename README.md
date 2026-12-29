@@ -19,10 +19,10 @@ A Django REST Framework project for managing employee records, including CRUD op
 
 ### Prerequisites
 
-- Python 3.6+
-- Django 4.x
-- Django REST Framework
-- SQLite (the default) or MySQL
+- Python 3.11+
+- SQLite (the default, nothing to install) or MySQL
+
+Django and the other packages are listed in `requirements.txt`.
 
 ### Installation
 
@@ -33,13 +33,36 @@ A Django REST Framework project for managing employee records, including CRUD op
    cd Employee-Management-API
    ```
 
-2. Install dependencies:
+2. Create a virtual environment and install the dependencies:
 
    ```bash
+   python -m venv venv
+   source venv/bin/activate      # Windows: venv\Scripts\activate
    pip install -r requirements.txt
    ```
 
-3. Configure the database. The project uses SQLite by default, so no setup is needed to try it. To use MySQL instead, update the `DATABASES` section in `settings.py`:
+3. Create your settings file:
+
+   ```bash
+   cp .env.example .env          # Windows: copy .env.example .env
+   ```
+
+   Run this command twice, and put one result in `SECRET_KEY` and the other in `JWT_SIGNING_KEY` in `.env`:
+
+   ```bash
+   python -c "import secrets; print(secrets.token_urlsafe(64))"
+   ```
+
+   | Variable | Needed | Meaning |
+   | -------- | ------ | ------- |
+   | `SECRET_KEY` | Yes | Django's secret key |
+   | `JWT_SIGNING_KEY` | Yes | The key that signs the JWT tokens |
+   | `DEBUG` | No | Off by default. Set it to `True` only on your own computer; the admin and browsable API pages have no styles without it |
+   | `ALLOWED_HOSTS` | No | Host names the API answers to, separated by commas. Default: `localhost,127.0.0.1` |
+
+   The API does not start without the two keys. `.env` is ignored by Git; never commit it.
+
+4. Configure the database. The project uses SQLite by default, so no setup is needed to try it. To use MySQL instead, run `pip install mysqlclient`, add `DB_PASSWORD` to `.env`, and update the `DATABASES` section in `settings.py`:
 
    ```python
    DATABASES = {
@@ -47,40 +70,48 @@ A Django REST Framework project for managing employee records, including CRUD op
            'ENGINE': 'django.db.backends.mysql',
            'NAME': 'your_database_name',
            'USER': 'your_username',
-           'PASSWORD': 'your_password',
+           'PASSWORD': os.environ['DB_PASSWORD'],
            'HOST': 'localhost',
            'PORT': '3306',
        }
    }
    ```
 
-4. Apply migrations:
+5. Create the database tables:
 
    ```bash
-   python manage.py makemigrations
    python manage.py migrate
    ```
 
-5. Create a superuser:
+6. Create a user to log in with:
 
    ```bash
    python manage.py createsuperuser
    ```
 
-6. Run the development server:
+7. Run the development server:
 
    ```bash
    python manage.py runserver
    ```
 
+   The API is now at `http://127.0.0.1:8000/api/employees/`. It answers `401 Unauthorized` until you send a token.
+
 ## Authentication
 
-Obtain a JWT token by sending a `POST` request to `/api/token/` with a valid username and password.
+Every employee endpoint needs a valid access token.
 
-Use the token in the `Authorization` header for protected endpoints:
+| Method | Endpoint | Send | Get back |
+| ------ | -------- | ---- | -------- |
+| `POST` | `/api/auth/login/` | `username`, `password` | `access` and `refresh` tokens |
+| `POST` | `/api/auth/refresh/` | `refresh` | A new `access` and a new `refresh` token |
+
+Access tokens last 10 minutes and refresh tokens last 1 day. Refresh tokens rotate: each one works once.
+
+Use the access token in the `Authorization` header for protected endpoints:
 
 ```
-Authorization: Bearer <your_token>
+Authorization: Bearer <your_access_token>
 ```
 
 ## API Endpoints
